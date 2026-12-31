@@ -21,6 +21,7 @@ function App() {
   const [grade, setGrade] = useState('all')
   const [officialOnly, setOfficialOnly] = useState(false)
   const [verifiedOnly, setVerifiedOnly] = useState(false)
+  const [timeRange, setTimeRange] = useState('all')
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -44,7 +45,9 @@ function App() {
 
   function getUploadedTimestamp(value) {
     if (!value) return 0
-    const timestamp = Date.parse(value)
+    const str = String(value).trim()
+    const normalized = /^\d{4}$/.test(str) ? `${str}-01-01` : str
+    const timestamp = Date.parse(normalized)
     return Number.isNaN(timestamp) ? 0 : timestamp
   }
 
@@ -98,6 +101,7 @@ function App() {
         grade,
         officialOnly: overrideOfficial,
         verifiedOnly,
+        timeRange,
       })
       setResults(data.items || [])
       setWarning(data.warning || '')
@@ -290,6 +294,8 @@ function App() {
         setOfficialOnly={setOfficialOnly}
         verifiedOnly={verifiedOnly}
         setVerifiedOnly={setVerifiedOnly}
+        timeRange={timeRange}
+        setTimeRange={setTimeRange}
       />
 
       {error && <p className="error">{error}</p>}
@@ -300,14 +306,14 @@ function App() {
           <label htmlFor="sort-by">Ordenar por:</label>
           <select id="sort-by" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="relevance">Relevância (padrão)</option>
+            <option value="upload_desc">Últimos postados (mais recente)</option>
+            <option value="upload_asc">Mais antigos (data)</option>
             <option value="size_desc">Tamanho (maior para menor)</option>
             <option value="size_asc">Tamanho (menor para maior)</option>
             <option value="title_asc">Ordem alfabética (A-Z)</option>
             <option value="title_desc">Ordem alfabética (Z-A)</option>
             {mediaType !== 'edu_pdf' && (
               <>
-                <option value="upload_desc">Data de upload (mais recente)</option>
-                <option value="upload_asc">Data de upload (mais antiga)</option>
                 <option value="seeders_desc">Seeders (maior para menor)</option>
                 <option value="seeders_asc">Seeders (menor para maior)</option>
               </>

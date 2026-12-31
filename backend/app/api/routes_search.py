@@ -30,6 +30,7 @@ async def search(
     grade: str | None = Query(None, description="Ano/Série escolar (ex: 6º Ano, Ensino Médio)"),
     official_only: bool = Query(False, description="Filtrar apenas domínios oficiais (.gov.br / .edu.br)"),
     verified_only: bool = Query(False, description="Exibir apenas PDFs diretos verificados"),
+    time_range: str | None = Query(None, description="Recência: day|week|month|year"),
     app_settings: Settings = Depends(get_settings),
     cache_checker: CacheChecker = Depends(get_cache_checker),
     cache_repo: CacheRepository = Depends(get_cache_repo),
@@ -44,6 +45,7 @@ async def search(
             subject=subject,
             grade=grade,
             official_only=official_only,
+            time_range=time_range,
             max_results=app_settings.max_search_results,
         )
         verified_items = await verify_pdf_candidates(raw_items, cache_repo=cache_repo, max_verify=25)

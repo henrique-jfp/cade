@@ -17,6 +17,8 @@ export function SearchForm({
   setOfficialOnly,
   verifiedOnly,
   setVerifiedOnly,
+  timeRange,
+  setTimeRange,
 }) {
   const isEduMode = mediaType === 'edu_pdf';
 
@@ -85,6 +87,16 @@ export function SearchForm({
                 <option value="Ensino Médio">Ensino Médio</option>
                 <option value="ENEM">ENEM / Vestibular</option>
                 <option value="EJA">EJA</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Período:</span>
+              <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
+                <option value="all">Qualquer data</option>
+                <option value="week">Última semana</option>
+                <option value="month">Último mês</option>
+                <option value="year">Último ano</option>
               </select>
             </label>
           </div>

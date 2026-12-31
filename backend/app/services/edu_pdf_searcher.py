@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import logging
+import re
 from urllib.parse import urljoin
 
 import httpx
@@ -26,6 +27,29 @@ USER_AGENT = (
 
 def _hash_url(url: str) -> str:
     return hashlib.sha1(url.strip().encode("utf-8")).hexdigest()
+
+
+YEAR_MONTH_RE = re.compile(r"/(20[12]\d)/(0[1-9]|1[0-2])(?:/|$)")
+YEAR_RE = re.compile(r"\b(20[12]\d)\b")
+
+
+def _extract_date_hint(published_date: str | None, url: str, title: str) -> str | None:
+    if published_date:
+        cleaned = str(published_date).strip()
+        if len(cleaned) >= 10 and cleaned[4] == "-":
+            return cleaned[:10]
+        if len(cleaned) >= 4 and cleaned[:4].isdigit():
+            return cleaned[:4]
+
+    ym = YEAR_MONTH_RE.search(url or "")
+    if ym:
+        return f"{ym.group(1)}-{ym.group(2)}-01"
+
+    m = YEAR_RE.search(f"{title or ''} {url or ''}")
+    if m:
+        return f"{m.group(1)}-01-01"
+
+    return None
 
 
 def _make_edu_result(
@@ -78,16 +102,20 @@ async def search_searxng_pdf(
     query: str,
     plan: EduQueryPlan | None = None,
     limit: int = 25,
+    time_range: str | None = None,
 ) -> list[TorrentResult]:
     if not settings.searxng_base_url:
         return []
 
     url = f"{settings.searxng_base_url.rstrip('/')}/search"
+    params = {"q": query, "format": "json", "language": "pt-BR"}
+    if time_range in {"day", "week", "month", "year"}:
+        params["time_range"] = time_range
     try:
         async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
             resp = await client.get(
                 url,
-                params={"q": query, "format": "json", "language": "pt-BR"},
+                params=params,
                 headers={"User-Agent": USER_AGENT},
             )
             if resp.status_code != 200:
@@ -95,14 +123,17 @@ async def search_searxng_pdf(
             data = resp.json()
             items: list[TorrentResult] = []
             for raw in (data.get("results") or [])[:limit]:
+                res_url = raw.get("url") or ""
+                res_title = raw.get("title") or ""
                 item = _make_edu_result(
-                    title=raw.get("title") or "",
-                    url=raw.get("url") or "",
+                    title=res_title,
+                    url=res_url,
                     source="searxng",
                     snippet=raw.get("content"),
                     plan=plan,
                 )
                 if item:
+                    item.uploaded_at = _extract_date_hint(raw.get("publishedDate"), res_url, res_title)
                     items.append(item)
             return items
     except Exception as exc:
@@ -297,6 +328,7 @@ async def search_all_edu_pdfs(
     subject: str | None = None,
     grade: str | None = None,
     official_only: bool = False,
+    time_range: str | None = None,
     max_results: int = 60,
 ) -> tuple[list[TorrentResult], EduQueryPlan]:
     plan = build_edu_queries(query=query, subject=subject, grade=grade, official_only=official_only)
@@ -310,8 +342,8 @@ async def search_all_edu_pdfs(
         tasks_spec.append(search_openalex_pdf(plan.repo_query, plan=plan, limit=15))
 
     if settings.searxng_base_url:
-        tasks_spec.append(search_searxng_pdf(plan.web_pdf_query, plan=plan, limit=25))
-        tasks_spec.append(search_searxng_pdf(plan.official_pdf_query, plan=plan, limit=20))
+        tasks_spec.append(search_searxng_pdf(plan.web_pdf_query, plan=plan, limit=25, time_range=time_range))
+        tasks_spec.append(search_searxng_pdf(plan.official_pdf_query, plan=plan, limit=20, time_range=time_range))
     if settings.serper_api_key:
         tasks_spec.append(search_serper_pdf(plan.web_pdf_query, plan=plan, limit=20))
         tasks_spec.append(search_serper_pdf(plan.official_pdf_query, plan=plan, limit=15))

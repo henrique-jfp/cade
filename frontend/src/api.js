@@ -28,6 +28,9 @@ export async function searchInstant(query, mediaType = 'edu_pdf', options = {}) 
   if (options.verifiedOnly) {
     url.searchParams.set('verified_only', 'true')
   }
+  if (options.timeRange && options.timeRange !== 'all') {
+    url.searchParams.set('time_range', options.timeRange)
+  }
 
   const response = await fetch(url)
   if (!response.ok) {
