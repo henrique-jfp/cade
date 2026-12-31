@@ -44,6 +44,7 @@ def score_edu_result(item: TorrentResult, plan: EduQueryPlan) -> float:
     norm_base = normalize_text(plan.base_query)
     if "rioeduca" in norm_base:
         domain = (item.source_domain or "").lower()
+        haystack = normalize_text(f"{item.title} {item.direct_url or ''} {item.snippet or ''}")
         if any(d in domain for d in ("rio.rj.gov.br", "prefeitura.rio", "multirio.rj.gov.br", "epfsme.rio")):
             score += 40.0
         elif "rioeduca" not in haystack:
