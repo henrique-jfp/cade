@@ -33,6 +33,10 @@ def _google_books_client() -> GoogleBooksClient:
     return GoogleBooksClient()
 
 
+def get_cache_repo() -> CacheRepository:
+    return _cache_repo()
+
+
 def get_cache_checker() -> CacheChecker:
     return CacheChecker(_cache_repo(), _rd_client())
 

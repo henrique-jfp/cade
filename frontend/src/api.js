@@ -11,16 +11,36 @@ async function throwWithApiDetail(response, fallbackMessage) {
   throw new Error(detail || fallbackMessage)
 }
 
-export async function searchInstant(query, mediaType = 'all') {
+export async function searchInstant(query, mediaType = 'edu_pdf', options = {}) {
   const url = new URL(`${API_BASE_URL}/api/search`)
   url.searchParams.set('q', query)
   url.searchParams.set('media_type', mediaType)
+
+  if (options.subject && options.subject !== 'all') {
+    url.searchParams.set('subject', options.subject)
+  }
+  if (options.grade && options.grade !== 'all') {
+    url.searchParams.set('grade', options.grade)
+  }
+  if (options.officialOnly) {
+    url.searchParams.set('official_only', 'true')
+  }
+  if (options.verifiedOnly) {
+    url.searchParams.set('verified_only', 'true')
+  }
 
   const response = await fetch(url)
   if (!response.ok) {
     await throwWithApiDetail(response, 'Falha ao buscar resultados')
   }
   return response.json()
+}
+
+export function getPdfPreviewUrl(targetUrl) {
+  if (!targetUrl) return ''
+  const url = new URL(`${API_BASE_URL}/api/pdf/preview`)
+  url.searchParams.set('url', targetUrl)
+  return url.toString()
 }
 
 export async function resolveMagnet(magnet) {

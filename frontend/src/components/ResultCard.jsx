@@ -1,7 +1,79 @@
 import React from 'react';
 
-export function ResultCard({ item, onWatch, onDownload, onCopyMagnet, isResolving }) {
+export function ResultCard({ item, onWatch, onDownload, onCopyMagnet, onReadPdf, isResolving }) {
+  const isEduPdf =
+    item.result_type === 'direct_pdf' ||
+    item.result_type === 'edu_page' ||
+    item.category === 'PDF Educacional';
   const isBook = (item.category || '').toLowerCase() === 'books' || item.title.toLowerCase().includes('epub');
+
+  if (isEduPdf) {
+    const targetUrl = item.direct_url || item.magnet;
+
+    return (
+      <article className="card card-edu">
+        <div className="card-top">
+          <div className={`poster placeholder placeholder-pdf ${item.is_official ? 'placeholder-official' : ''}`}>
+            <span className="pdf-icon-big">PDF</span>
+            <span className="pdf-icon-sub">{item.subject || 'Aula'}</span>
+          </div>
+
+          <div className="meta">
+            <h3>{item.title}</h3>
+
+            <div className="badges">
+              {item.is_verified_pdf ? (
+                <span className="badge verified-pdf">📄 PDF Verificado</span>
+              ) : item.result_type === 'direct_pdf' ? (
+                <span className="badge direct-pdf">📎 Link PDF</span>
+              ) : (
+                <span className="badge edu-page">🌐 Página / Repositório</span>
+              )}
+
+              {item.is_official && <span className="badge official">🏛️ Oficial</span>}
+              {item.subject && <span className="badge category">{item.subject}</span>}
+              {item.grade_level && <span className="badge grade">{item.grade_level}</span>}
+            </div>
+
+            <p className="info-line">
+              📍 {item.source_domain || item.source}
+              {item.size_label && ` • 📦 ${item.size_label}`}
+              {item.uploaded_at && ` • 📅 ${item.uploaded_at}`}
+            </p>
+
+            {item.snippet && <p className="synopsis">{item.snippet}</p>}
+          </div>
+        </div>
+
+        <div className="actions">
+          <button
+            type="button"
+            onClick={() => onReadPdf(item)}
+            className="btn-read-pdf"
+            title="Abrir PDF no leitor integrado"
+          >
+            👁️ Ler PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => onDownload(item)}
+            className="btn-primary-download"
+            title="Baixar ou abrir arquivo PDF"
+          >
+            📥 Baixar PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => onCopyMagnet(targetUrl)}
+            className="btn-icon"
+            title="Copiar link do PDF"
+          >
+            🔗 Copiar Link
+          </button>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="card">
@@ -54,18 +126,18 @@ export function ResultCard({ item, onWatch, onDownload, onCopyMagnet, isResolvin
             {item.instant_available ? '▶ Assistir' : '📥 Reproduzir'}
           </button>
         )}
-        <button 
-          onClick={() => onDownload(item)} 
-          disabled={isResolving} 
+        <button
+          onClick={() => onDownload(item)}
+          disabled={isResolving}
           className="btn-primary-download"
           title="Baixar arquivo ou obter link"
         >
           {isResolving ? '⏳ Processando...' : '📥 Baixar / Obter Link'}
         </button>
-        <button 
-          onClick={() => onCopyMagnet(item.magnet)} 
+        <button
+          onClick={() => onCopyMagnet(item.magnet)}
           disabled={isResolving}
-          className="btn-icon" 
+          className="btn-icon"
           title="Copiar Link Magnet"
         >
           📋 Magnet

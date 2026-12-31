@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.responses import FileResponse
 
 from app.api.routes_actions import router as actions_router
+from app.api.routes_pdf import router as pdf_router
 from app.api.routes_search import router as search_router
 from app.core.config import settings
 
@@ -26,6 +27,7 @@ async def health():
 
 app.include_router(search_router)
 app.include_router(actions_router)
+app.include_router(pdf_router)
 
 # Servir Frontend em Produção
 # Caminho para a pasta dist do frontend

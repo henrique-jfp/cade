@@ -1,11 +1,16 @@
+from typing import Literal
 from pydantic import BaseModel, Field
 
 
 class TorrentResult(BaseModel):
     title: str
-    infohash: str
+    infohash: str | None = None
+    item_id: str | None = None
+    result_type: Literal["torrent", "direct_pdf", "edu_page"] = "torrent"
     magnet: str | None = None
+    direct_url: str | None = None
     source: str
+    source_domain: str | None = None
     seeders: int = 0
     leechers: int = 0
     size_bytes: int | None = None
@@ -14,6 +19,12 @@ class TorrentResult(BaseModel):
     category: str | None = None
     uploaded_at: str | None = None
     imdb_rating: float | None = None
+    is_official: bool = False
+    is_verified_pdf: bool = False
+    subject: str | None = None
+    grade_level: str | None = None
+    snippet: str | None = None
+    edu_score: float = 0.0
 
 
 class Metadata(BaseModel):
@@ -28,15 +39,26 @@ class Metadata(BaseModel):
 class SearchResultItem(BaseModel):
     title: str
     source: str
-    infohash: str
+    item_id: str = ""
+    infohash: str | None = None
+    result_type: Literal["torrent", "direct_pdf", "edu_page"] = "torrent"
     magnet: str | None = None
+    direct_url: str | None = None
+    source_domain: str | None = None
     seeders: int = 0
     leechers: int = 0
+    size_bytes: int | None = None
     size_label: str | None = None
     resolution: str | None = None
     category: str | None = None
     uploaded_at: str | None = None
     instant_available: bool = True
+    is_official: bool = False
+    is_verified_pdf: bool = False
+    subject: str | None = None
+    grade_level: str | None = None
+    snippet: str | None = None
+    edu_score: float = 0.0
     metadata: Metadata = Field(default_factory=Metadata)
 
 
