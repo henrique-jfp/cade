@@ -29,6 +29,31 @@ def _hash_url(url: str) -> str:
     return hashlib.sha1(url.strip().encode("utf-8")).hexdigest()
 
 
+GENERIC_TITLES = (
+    "pdf apresentacao do powerpoint",
+    "apresentacao do powerpoint",
+    "pdf material dos professores",
+    "sem titulo",
+)
+
+
+def _humanize_pdf_title(title: str, url: str) -> str:
+    clean_title = " ".join((title or "").split())
+    lower_norm = clean_title.lower().replace("ã", "a").replace("ç", "c").replace("í", "i").replace("ú", "u")
+    filename = url.split("?")[0].rstrip("/").split("/")[-1]
+    if filename.lower().endswith(".pdf"):
+        stem = filename[:-4].replace("_", " ").replace("-", " ")
+        stem = re.sub(r"([0-9])(ANO)", r"\1º \2", stem, flags=re.IGNORECASE)
+        stem = re.sub(r"MATERIALDOPROFESSOR", "Material do Professor", stem, flags=re.IGNORECASE)
+        stem = re.sub(r"MATERIALDOALUNO", "Material do Aluno", stem, flags=re.IGNORECASE)
+        stem = re.sub(r"INTEGRADO", "Integrado", stem, flags=re.IGNORECASE)
+        stem = " ".join(stem.split())
+        if not clean_title or any(g in lower_norm for g in GENERIC_TITLES) or len(clean_title) < 12:
+            if stem and len(stem) >= 4:
+                return f"{stem} ({clean_title})" if clean_title else stem
+    return clean_title or filename or "Documento PDF"
+
+
 YEAR_MONTH_RE = re.compile(r"/(20[12]\d)/(0[1-9]|1[0-2])(?:/|$)")
 YEAR_RE = re.compile(r"\b(20[12]\d)\b")
 
@@ -68,7 +93,7 @@ def _make_edu_result(
     if is_paywall_domain(domain):
         return None
 
-    clean_title = " ".join((title or "").split()) or domain or "Documento PDF"
+    clean_title = _humanize_pdf_title(title, url)
     is_pdf_url = url.lower().split("?")[0].endswith(".pdf")
     official = is_official_domain(domain)
 

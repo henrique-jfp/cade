@@ -147,13 +147,18 @@ def build_edu_queries(
 
     combined = " ".join(p for p in parts if p).strip()
 
+    # Quote specific educational series names so search engines don't split them (e.g. "Rio" + "educa")
+    quoted_combined = combined
+    if "rioeduca" in norm_q and '"rioeduca"' not in norm_q:
+        quoted_combined = re.sub(r"\brioeduca\b", '"Rioeduca"', combined, flags=re.IGNORECASE)
+
     if "rioeduca" in norm_q:
-        official_site_filter = "(site:multirio.rj.gov.br OR site:rio.rj.gov.br OR site:gov.br)"
+        official_site_filter = "(site:rio.rj.gov.br OR site:prefeitura.rio OR site:multirio.rj.gov.br)"
     else:
         official_site_filter = "(site:gov.br OR site:edu.br)"
 
-    web_pdf_query = f"{combined} filetype:pdf"
-    official_pdf_query = f"{combined} {official_site_filter} filetype:pdf"
+    web_pdf_query = f"{quoted_combined} filetype:pdf"
+    official_pdf_query = f"{quoted_combined} {official_site_filter} filetype:pdf"
 
     if official_only:
         web_pdf_query = official_pdf_query

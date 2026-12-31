@@ -41,6 +41,14 @@ def score_edu_result(item: TorrentResult, plan: EduQueryPlan) -> float:
     if plan.grade_level and item.grade_level and normalize_text(plan.grade_level) == normalize_text(item.grade_level):
         score += 15.0
 
+    norm_base = normalize_text(plan.base_query)
+    if "rioeduca" in norm_base:
+        domain = (item.source_domain or "").lower()
+        if any(d in domain for d in ("rio.rj.gov.br", "prefeitura.rio", "multirio.rj.gov.br", "epfsme.rio")):
+            score += 40.0
+        elif "rioeduca" not in haystack:
+            score -= 45.0
+
     if item.size_bytes and item.size_bytes > 50_000:
         score += 5.0
 
