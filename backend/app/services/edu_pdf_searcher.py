@@ -49,8 +49,8 @@ def _make_edu_result(
     official = is_official_domain(domain)
 
     combined_text = f"{clean_title} {snippet or ''} {url}"
-    subject = detect_subject(combined_text, plan.subject if plan else None)
-    grade_level = detect_grade(combined_text, plan.grade_level if plan else None)
+    subject = detect_subject(combined_text)
+    grade_level = detect_grade(combined_text)
 
     return TorrentResult(
         title=clean_title,

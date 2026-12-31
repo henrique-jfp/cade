@@ -123,12 +123,12 @@ async def verify_pdf_candidates(
         item.is_verified_pdf = is_valid
         if is_valid:
             item.result_type = "direct_pdf"
+            if info.get("size_bytes"):
+                item.size_bytes = info["size_bytes"]
+                item.size_label = _format_size(info["size_bytes"])
         if info.get("final_url"):
             item.direct_url = info["final_url"]
             item.magnet = info["final_url"]
-        if info.get("size_bytes"):
-            item.size_bytes = info["size_bytes"]
-            item.size_label = _format_size(info["size_bytes"])
 
         verified_items.append(item)
 
